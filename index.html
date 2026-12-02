@@ -1,0 +1,1714 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Beatles Chrono Marathon — Interactive Discography Guide</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Playfair Display & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,700;0,800;1,600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif'],
+          },
+          colors: {
+            parchment: '#faf8f3',
+            cream: '#f3efe6',
+            ink: '#18181b',
+            amberAccent: '#b45309',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom scrollbar & smooth transitions */
+    body {
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    /* Hide scrollbar on filter pills on mobile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Clean print layout */
+    @media print {
+      header, .no-print, .filter-bar, .note-hint {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #18181b !important;
+      }
+      article {
+        break-inside: avoid;
+        border-color: #d6d3d1 !important;
+        box-shadow: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-parchment text-ink dark:bg-zinc-950 dark:text-zinc-100 min-h-screen antialiased selection:bg-amber-500/20">
+
+  <!-- Top Sticky Header & Progress Tracker -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-parchment/90 dark:bg-zinc-950/90 border-b border-stone-300/80 dark:border-zinc-800">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <!-- Brand / Title -->
+        <div class="flex items-start sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <!-- Vinyl Record Icon -->
+            <div class="w-11 h-11 rounded-full bg-zinc-900 dark:bg-zinc-800 border-2 border-amber-600 flex items-center justify-center shadow-sm shrink-0">
+              <div class="w-4 h-4 rounded-full bg-amber-500 flex items-center justify-center">
+                <div class="w-1.5 h-1.5 rounded-full bg-zinc-950"></div>
+              </div>
+            </div>
+            <div>
+              <p id="headerSubtitle" class="text-[11px] font-bold uppercase tracking-[0.18em] text-amber-700 dark:text-amber-400">
+                Core Studio Discography (1963–1970)
+              </p>
+              <h1 id="headerTitle" class="font-serif text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight leading-tight">
+                The Beatles Chrono Marathon
+              </h1>
+            </div>
+          </div>
+
+          <!-- Theme Control (Mobile Top Right) -->
+          <div class="flex items-center gap-2 md:hidden">
+            <button id="themeToggleMobile" type="button" aria-label="Toggle dark mode"
+              class="p-2.5 rounded-xl border border-stone-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-stone-100 dark:hover:bg-zinc-800 transition cursor-pointer">
+              <span class="dark:hidden">🌙</span>
+              <span class="hidden dark:inline">☀️</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Progress & Desktop Controls -->
+        <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+          <button id="shareArtistBtn" type="button" title="Copy shareable link for this artist"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold border border-amber-400/80 dark:border-amber-600/70 bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-900/60 transition cursor-pointer">
+            🔗 <span id="shareBtnLabel">Share Link</span>
+          </button>
+
+          <button id="printBtn" type="button"
+            class="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold border border-stone-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-stone-100 dark:hover:bg-zinc-800 transition cursor-pointer">
+            🖨️ Print
+          </button>
+
+          <button id="themeToggleDesktop" type="button"
+            class="hidden md:inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs font-semibold border border-stone-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:bg-stone-100 dark:hover:bg-zinc-800 transition cursor-pointer">
+            <span class="dark:hidden">🌙 Dark</span>
+            <span class="hidden dark:inline">☀️ Light</span>
+          </button>
+
+          <button id="refreshCoversBtn" type="button" title="Re-fetch or verify album covers"
+            class="px-3.5 py-2.5 rounded-xl text-xs font-semibold border border-stone-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-stone-700 dark:text-zinc-300 hover:border-amber-500 hover:text-amber-700 dark:hover:text-amber-400 transition cursor-pointer">
+            🖼️ Refresh Covers
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Artist Switcher Bar -->
+      <div class="no-print mt-3.5 pt-3 border-t border-stone-200/80 dark:border-zinc-800/80 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+        <form id="artistSearchForm" class="flex items-center gap-2 flex-1 max-w-xl">
+          <div class="relative flex-1">
+            <input id="artistInput" type="text" placeholder="Switch artist (e.g., Pink Floyd, Radiohead, Led Zeppelin, Taylor Swift)..."
+              class="w-full pl-9 pr-3 py-2 rounded-xl text-xs sm:text-sm bg-white dark:bg-zinc-900 border border-stone-300 dark:border-zinc-700 focus:outline-none focus:ring-2 focus:ring-amber-500/60" />
+            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sm pointer-events-none">🎤</span>
+          </div>
+          <button id="loadArtistBtn" type="submit"
+            class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-zinc-900 text-white hover:bg-zinc-800 dark:bg-amber-500 dark:text-zinc-950 dark:hover:bg-amber-400 transition cursor-pointer shrink-0">
+            Load Discography
+          </button>
+        </form>
+
+        <!-- Quick Preset Chips -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs">
+          <span class="text-[11px] font-semibold text-stone-500 dark:text-zinc-400 shrink-0 mr-1">Try:</span>
+          <button type="button" data-preset-artist="The Beatles" class="preset-artist-btn px-2.5 py-1 rounded-lg border border-stone-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-amber-500 transition cursor-pointer shrink-0">The Beatles</button>
+          <button type="button" data-preset-artist="Pink Floyd" class="preset-artist-btn px-2.5 py-1 rounded-lg border border-stone-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-amber-500 transition cursor-pointer shrink-0">Pink Floyd</button>
+          <button type="button" data-preset-artist="Led Zeppelin" class="preset-artist-btn px-2.5 py-1 rounded-lg border border-stone-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-amber-500 transition cursor-pointer shrink-0">Led Zeppelin</button>
+          <button type="button" data-preset-artist="Radiohead" class="preset-artist-btn px-2.5 py-1 rounded-lg border border-stone-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-amber-500 transition cursor-pointer shrink-0">Radiohead</button>
+          <button type="button" data-preset-artist="David Bowie" class="preset-artist-btn px-2.5 py-1 rounded-lg border border-stone-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 hover:border-amber-500 transition cursor-pointer shrink-0">David Bowie</button>
+        </div>
+      </div>
+
+      <!-- Filter Bar & Search -->
+      <div class="filter-bar mt-3 pt-3 border-t border-stone-200/80 dark:border-zinc-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <!-- Dynamic Era Filter Pills -->
+        <div id="eraFilterContainer" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:pb-0" role="tablist" aria-label="Era filter">
+          <button data-filter="all" class="filter-btn active px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer bg-zinc-900 text-white dark:bg-amber-500 dark:text-zinc-950">
+            All 13 Albums
+          </button>
+        </div>
+
+        <!-- Search Input -->
+        <div class="relative w-full sm:w-64">
+          <input id="searchInput" type="search" placeholder="Filter albums or year..."
+            class="w-full pl-9 pr-3 py-1.5 rounded-xl text-xs bg-white dark:bg-zinc-900 border border-stone-300 dark:border-zinc-700 focus:outline-none focus:ring-2 focus:ring-amber-500/50" />
+          <svg class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z" />
+          </svg>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <!-- Jack Black Method Banner -->
+    <section class="no-print mb-8 rounded-2xl bg-cream dark:bg-zinc-900/90 border border-stone-300/80 dark:border-zinc-800 p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div class="space-y-1">
+        <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+          <span>🎧 How to Run Your Chrono Marathon</span>
+        </div>
+        <p id="bannerDescription" class="text-xs sm:text-sm text-stone-700 dark:text-zinc-300 leading-relaxed">
+          Start with <em>Please Please Me</em> (1963) and listen straight through all 13 UK studio albums in chronological release order. Jump directly into each LP on YouTube Music, Spotify, or Apple Music.
+        </p>
+      </div>
+      <div class="flex items-center gap-2 shrink-0 text-xs text-stone-500 dark:text-zinc-400">
+        <span id="albumCountBadge" class="px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-800 border border-stone-200 dark:border-zinc-700 font-medium">
+          13 Studio LPs
+        </span>
+      </div>
+    </section>
+
+    <!-- Status / Loading / Error Banner -->
+    <div id="statusMessage" class="hidden mb-6 rounded-2xl border border-amber-300/80 dark:border-amber-800/70 bg-amber-50/90 dark:bg-amber-950/40 px-4 py-3 text-xs sm:text-sm text-amber-900 dark:text-amber-200 flex items-center gap-3">
+      <span id="statusSpinner" class="inline-block w-4 h-4 border-2 border-amber-600 border-t-transparent rounded-full animate-spin shrink-0"></span>
+      <span id="statusText">Searching MusicBrainz for studio discography...</span>
+    </div>
+
+    <!-- Dynamic Era Sections Container -->
+    <div id="erasContainer" class="space-y-10"></div>
+
+    <!-- Empty Filter State -->
+    <div id="emptyState" class="hidden text-center py-16 px-4 rounded-2xl border border-dashed border-stone-300 dark:border-zinc-800">
+      <p class="font-serif text-xl font-bold mb-1">No matching albums found</p>
+      <p class="text-sm text-stone-500 dark:text-zinc-400 mb-4">Try clearing your filter or searching for another artist.</p>
+      <button id="clearFiltersBtn" type="button"
+        class="px-4 py-2 rounded-xl text-xs font-semibold bg-zinc-900 text-white dark:bg-amber-500 dark:text-zinc-950 cursor-pointer">
+        Show All Albums
+      </button>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="max-w-6xl mx-auto px-4 sm:px-6 py-8 mt-8 border-t border-stone-300/80 dark:border-zinc-800 text-center text-xs text-stone-500 dark:text-zinc-400">
+    <p id="footerSummary">The Beatles Chrono Marathon Listening Guide • 13 Core UK Studio Albums (1963–1970)</p>
+    <p class="mt-1">100% client-side — powered by MusicBrainz, Cover Art Archive, Wikipedia &amp; SVG vinyl sleeve fallbacks.</p>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. CURATED DEFAULT DISCOGRAPHY: THE BEATLES (13 CORE UK STUDIO ALBUMS)
+    // =========================================================================
+    const BEATLES_ALBUMS = [
+      {
+        id: 'lp-1-please-please-me',
+        lpNumber: 1,
+        eraKey: 'Era I',
+        era: 'Era I — Early Beatlemania & Touring (1963–1964)',
+        eraDesc: 'High-voltage Merseybeat beginnings, crisp stereo/mono roots, and global Beatlemania.',
+        title: 'Please Please Me',
+        wikiTitle: "Please Please Me",
+        releaseDate: 'March 22, 1963',
+        year: '1963',
+        notes: 'Debut UK studio LP capturing their early live sound—recorded mostly in a single marathon session at Abbey Road.',
+        searchQueries: ['The Beatles Please Please Me', 'Please Please Me Beatles'],
+        mbReleaseGroupId: 'c3272b7b-6e8b-3a7f-8a3b-6c4d5e6f7a81'
+      },
+      {
+        id: 'lp-2-with-the-beatles',
+        lpNumber: 2,
+        eraKey: 'Era I',
+        era: 'Era I — Early Beatlemania & Touring (1963–1964)',
+        title: 'With the Beatles',
+        wikiTitle: "With the Beatles",
+        releaseDate: 'November 22, 1963',
+        year: '1963',
+        notes: 'Second UK LP; includes George Harrison’s first Beatles songwriting credit ("Don’t Bother Me") and Robert Freeman’s iconic shadow portrait.',
+        searchQueries: ['With the Beatles', 'The Beatles With the Beatles'],
+        mbReleaseGroupId: '79a7f3a2-1c2d-3e4f-5a6b-7c8d9e0f1a22'
+      },
+      {
+        id: 'lp-3-a-hard-days-night',
+        lpNumber: 3,
+        eraKey: 'Era I',
+        era: 'Era I — Early Beatlemania & Touring (1963–1964)',
+        title: 'A Hard Day’s Night',
+        wikiTitle: "A Hard Day's Night (album)",
+        releaseDate: 'July 10, 1964',
+        year: '1964',
+        notes: 'Film soundtrack; first Beatles album featuring 100% original Lennon–McCartney compositions.',
+        searchQueries: ['The Beatles A Hard Days Night', 'A Hard Days Night Beatles'],
+        mbReleaseGroupId: '3b4c5d6e-7f8a-9b0c-1d2e-3f4a5b6c7d83'
+      },
+      {
+        id: 'lp-4-beatles-for-sale',
+        lpNumber: 4,
+        eraKey: 'Era I',
+        era: 'Era I — Early Beatlemania & Touring (1963–1964)',
+        title: 'Beatles for Sale',
+        wikiTitle: "Beatles for Sale",
+        releaseDate: 'December 4, 1964',
+        year: '1964',
+        notes: 'Mix of original tracks and covers during heavy touring, blending upbeat rockers with more reflective songwriting.',
+        searchQueries: ['Beatles for Sale', 'The Beatles Beatles for Sale'],
+        mbReleaseGroupId: '4c5d6e7f-8a9b-0c1d-2e3f-4a5b6c7d8e94'
+      },
+      {
+        id: 'lp-5-help',
+        lpNumber: 5,
+        eraKey: 'Era II',
+        era: 'Era II — Studio Evolution & Sonic Expansion (1965–1966)',
+        eraDesc: 'Moving beyond live stage limits into richer arrangements, folk textures, and studio craft.',
+        title: 'Help!',
+        wikiTitle: "Help! (album)",
+        releaseDate: 'August 6, 1965',
+        year: '1965',
+        notes: 'Second film soundtrack LP, balancing brisk pop-rock with acoustic depth ("Yesterday", "You’ve Got to Hide Your Love Away").',
+        searchQueries: ['The Beatles Help!', 'The Beatles Help'],
+        mbReleaseGroupId: '5d6e7f8a-9b0c-1d2e-3f4a-5b6c7d8e9f05'
+      },
+      {
+        id: 'lp-6-rubber-soul',
+        lpNumber: 6,
+        eraKey: 'Era II',
+        era: 'Era II — Studio Evolution & Sonic Expansion (1965–1966)',
+        title: 'Rubber Soul',
+        wikiTitle: "Rubber Soul",
+        releaseDate: 'December 3, 1965',
+        year: '1965',
+        notes: 'Marks a shift toward more studio-crafted songs and broader themes, expanding instrumentation and lyrical maturity.',
+        searchQueries: ['The Beatles Rubber Soul', 'Rubber Soul Beatles'],
+        mbReleaseGroupId: '6e7f8a9b-0c1d-2e3f-4a5b-6c7d8e9f0a16'
+      },
+      {
+        id: 'lp-7-revolver',
+        lpNumber: 7,
+        eraKey: 'Era II',
+        era: 'Era II — Studio Evolution & Sonic Expansion (1965–1966)',
+        title: 'Revolver',
+        wikiTitle: "Revolver (Beatles album)",
+        releaseDate: 'August 5, 1966',
+        year: '1966',
+        notes: 'Experimental arrangements and studio techniques—tape loops, backwards guitar, brass/string textures, and bold songwriting.',
+        searchQueries: ['The Beatles Revolver', 'Revolver Beatles'],
+        mbReleaseGroupId: '7f8a9b0c-1d2e-3f4a-5b6c-7d8e9f0a1b27'
+      },
+      {
+        id: 'lp-8-sgt-pepper',
+        lpNumber: 8,
+        eraKey: 'Era III',
+        era: 'Era III — Psychedelic Peak & Studio Concept (1967)',
+        eraDesc: 'Ambitious studio production, kaleidoscopic color, and peak studio imagination.',
+        title: 'Sgt. Pepper’s Lonely Hearts Club Band',
+        wikiTitle: "Sgt. Pepper's Lonely Hearts Club Band",
+        releaseDate: 'June 1, 1967',
+        year: '1967',
+        notes: 'Concept-style studio LP with layered production, character framing, and sweeping dynamics.',
+        searchQueries: ['Sgt. Peppers Lonely Hearts Club Band', 'The Beatles Sgt Pepper'],
+        mbReleaseGroupId: '8a9b0c1d-2e3f-4a5b-6c7d-8e9f0a1b2c38'
+      },
+      {
+        id: 'lp-9-magical-mystery-tour',
+        lpNumber: 9,
+        eraKey: 'Era III',
+        era: 'Era III — Psychedelic Peak & Studio Concept (1967)',
+        title: 'Magical Mystery Tour',
+        wikiTitle: "Magical Mystery Tour",
+        releaseDate: 'November 27, 1967 (US LP) / December 8, 1967 (UK double EP)',
+        year: '1967',
+        notes: 'Originally a UK double EP and US LP; widely treated as part of the core album sequence.',
+        searchQueries: ['The Beatles Magical Mystery Tour', 'Magical Mystery Tour Beatles'],
+        mbReleaseGroupId: '9b0c1d2e-3f4a-5b6c-7d8e-9f0a1b2c3d49'
+      },
+      {
+        id: 'lp-10-white-album',
+        lpNumber: 10,
+        eraKey: 'Era IV',
+        era: 'Era IV — Eclectic Double LP & Farewell Run (1968–1970)',
+        eraDesc: 'Expansive contrasts, raw studio sessions, medleys, and the closing chapter of the group.',
+        title: 'The Beatles ("The White Album")',
+        wikiTitle: "The Beatles (album)",
+        releaseDate: 'November 22, 1968',
+        year: '1968',
+        notes: 'Double LP spanning wide-ranging styles and solo-leaning tracks from stark acoustic pieces to heavy rock.',
+        searchQueries: ['The Beatles White Album', 'The Beatles 1968'],
+        mbReleaseGroupId: '0c1d2e3f-4a5b-6c7d-8e9f-0a1b2c3d4e50'
+      },
+      {
+        id: 'lp-11-yellow-submarine',
+        lpNumber: 11,
+        eraKey: 'Era IV',
+        era: 'Era IV — Eclectic Double LP & Farewell Run (1968–1970)',
+        title: 'Yellow Submarine',
+        wikiTitle: "Yellow Submarine (album)",
+        releaseDate: 'January 17, 1969',
+        year: '1969',
+        notes: 'Animated film tie-in featuring new Beatles songs, orchestral score, and earlier tracks.',
+        searchQueries: ['The Beatles Yellow Submarine', 'Yellow Submarine Beatles'],
+        mbReleaseGroupId: '1d2e3f4a-5b6c-7d8e-9f0a-1b2c3d4e5f61'
+      },
+      {
+        id: 'lp-12-abbey-road',
+        lpNumber: 12,
+        eraKey: 'Era IV',
+        era: 'Era IV — Eclectic Double LP & Farewell Run (1968–1970)',
+        title: 'Abbey Road',
+        wikiTitle: "Abbey Road",
+        releaseDate: 'September 26, 1969',
+        year: '1969',
+        notes: 'Recorded late in their run; features the Side 2 medley and cohesive studio polish.',
+        searchQueries: ['The Beatles Abbey Road', 'Abbey Road Beatles'],
+        mbReleaseGroupId: '2e3f4a5b-6c7d-8e9f-0a1b-2c3d4e5f6a72'
+      },
+      {
+        id: 'lp-13-let-it-be',
+        lpNumber: 13,
+        eraKey: 'Era IV',
+        era: 'Era IV — Eclectic Double LP & Farewell Run (1968–1970)',
+        title: 'Let It Be',
+        wikiTitle: "Let It Be (album)",
+        releaseDate: 'May 8, 1970',
+        year: '1970',
+        notes: 'Final studio album released after the group’s split.',
+        searchQueries: ['The Beatles Let It Be', 'Let It Be Beatles'],
+        mbReleaseGroupId: '3f4a5b6c-7d8e-9f0a-1b2c-3d4e5f6a7b83'
+      }
+    ];
+
+    // =========================================================================
+    // 2. DETERMINISTIC HIGH-CRAFT SVG ALBUM COVER GENERATOR
+    // =========================================================================
+    function generateGenericVinylSvg(artistName, lpNumber, title, year) {
+      const safeTitle = escapeHtml(title);
+      const safeArtist = escapeHtml(artistName);
+      const safeYear = escapeHtml(year || '');
+      const palettes = [
+        ['#1e293b', '#f59e0b', '#fef3c7'],
+        ['#311042', '#ec4899', '#fce7f3'],
+        ['#064e3b', '#34d399', '#ecfdf5'],
+        ['#450a0a', '#f87171', '#fef2f2'],
+        ['#172554', '#60a5fa', '#eff6ff'],
+        ['#27272a', '#a78bfa', '#f5f3ff']
+      ];
+      const [bg, accent, textLight] = palettes[(lpNumber - 1) % palettes.length];
+      const shortTitle = safeTitle.length > 26 ? safeTitle.slice(0, 24) + '…' : safeTitle;
+      const shortArtist = safeArtist.length > 24 ? safeArtist.slice(0, 22) + '…' : safeArtist;
+
+      return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+        <rect width="200" height="200" fill="${bg}"/>
+        <circle cx="155" cy="45" r="56" fill="${accent}" opacity="0.16"/>
+        <circle cx="40" cy="160" r="44" fill="${accent}" opacity="0.12"/>
+        <rect x="14" y="14" width="172" height="172" rx="10" fill="none" stroke="${accent}" stroke-opacity="0.45" stroke-width="1.5"/>
+        <text x="22" y="36" fill="${accent}" font-family="sans-serif" font-size="9" font-weight="800" letter-spacing="1.5">${shortArtist.toUpperCase()}</text>
+        <text x="22" y="102" fill="${textLight}" font-family="Georgia, serif" font-size="15" font-weight="700">${shortTitle}</text>
+        <line x1="22" y1="118" x2="86" y2="118" stroke="${accent}" stroke-width="2"/>
+        <text x="22" y="174" fill="${textLight}" opacity="0.85" font-family="monospace" font-size="9.5" font-weight="700">LP #${lpNumber}${safeYear ? ' • ' + safeYear : ''}</text>
+      </svg>`;
+    }
+
+    function generateAlbumSvg(artistName, lpNumber, title, year) {
+      if (artistName.toLowerCase() !== 'the beatles') {
+        return generateGenericVinylSvg(artistName, lpNumber, title, year);
+      }
+
+      const safeTitle = escapeHtml(title);
+      const safeYear = escapeHtml(year);
+      const numLabel = `LP #${lpNumber} • ${safeYear}`;
+
+      const designs = {
+        1: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+              <rect width="200" height="200" fill="#1d4ed8"/>
+              <rect y="64" width="200" height="62" fill="#facc15"/>
+              <rect y="126" width="200" height="74" fill="#18181b"/>
+              <circle cx="152" cy="40" r="18" fill="#fef08a" opacity="0.25"/>
+              <text x="14" y="28" fill="#ffffff" font-family="sans-serif" font-size="11" font-weight="800" letter-spacing="2">THE BEATLES</text>
+              <text x="14" y="92" fill="#18181b" font-family="Georgia, serif" font-size="17" font-weight="700">Please Please Me</text>
+              <text x="14" y="112" fill="#27272a" font-family="sans-serif" font-size="9" font-weight="700" letter-spacing="1.2">DEBUT UK STUDIO LP</text>
+              <text x="14" y="182" fill="#facc15" font-family="monospace" font-size="10" font-weight="700">${numLabel}</text>
+            </svg>`,
+        2: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+              <rect width="200" height="200" fill="#09090b"/>
+              <rect x="16" y="16" width="80" height="80" fill="#27272a"/>
+              <rect x="104" y="16" width="80" height="80" fill="#18181b"/>
+              <rect x="16" y="104" width="80" height="80" fill="#18181b"/>
+              <rect x="104" y="104" width="80" height="80" fill="#27272a"/>
+              <circle cx="56" cy="56" r="22" fill="#e4e4e7" opacity="0.16"/>
+              <circle cx="144" cy="56" r="22" fill="#e4e4e7" opacity="0.12"/>
+              <circle cx="56" cy="144" r="22" fill="#e4e4e7" opacity="0.12"/>
+              <circle cx="144" cy="144" r="22" fill="#e4e4e7" opacity="0.16"/>
+              <rect x="14" y="82" width="172" height="36" fill="#09090b" fill-opacity="0.88"/>
+              <text x="100" y="98" text-anchor="middle" fill="#a1a1aa" font-family="sans-serif" font-size="8" font-weight="700" letter-spacing="3">WITH THE</text>
+              <text x="100" y="112" text-anchor="middle" fill="#ffffff" font-family="Georgia, serif" font-size="13" font-weight="700" letter-spacing="1.5">THE BEATLES</text>
+              <text x="100" y="192" text-anchor="middle" fill="#d4d4d8" font-family="monospace" font-size="9">${numLabel}</text>
+            </svg>`,
+        3: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+              <rect width="200" height="200" fill="#1e3a8a"/>
+              <g fill="#60a5fa" opacity="0.35">
+                <circle cx="30" cy="30" r="3"/><circle cx="75" cy="30" r="3"/><circle cx="120" cy="30" r="3"/><circle cx="165" cy="30" r="3"/>
+                <circle cx="30" cy="170" r="3"/><circle cx="75" cy="170" r="3"/><circle cx="120" cy="170" r="3"/><circle cx="165" cy="170" r="3"/>
+              </g>
+              <rect x="20" y="54" width="160" height="92" rx="6" fill="#172554" stroke="#93c5fd" stroke-width="1.5"/>
+              <text x="100" y="84" text-anchor="middle" fill="#ffffff" font-family="Georgia, serif" font-size="15" font-weight="700">A Hard Day’s Night</text>
+              <text x="100" y="106" text-anchor="middle" fill="#bfdbfe" font-family="sans-serif" font-size="8.5" font-weight="700" letter-spacing="1.5">ORIGINAL SOUNDTRACK</text>
+              <text x="100" y="130" text-anchor="middle" fill="#93c5fd" font-family="monospace" font-size="9.5">${numLabel}</text>
+            </svg>`,
+        4: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+              <defs>
+                <linearGradient id="g4" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#451a03"/>
+                  <stop offset="55%" stop-color="#b45309"/>
+                  <stop offset="100%" stop-color="#78350f"/>
+                </linearGradient>
+              </defs>
+              <rect width="200" height="200" fill="url(#g4)"/>
+              <polygon points="0,145 200,115 200,200 0,200" fill="#291204" opacity="0.7"/>
+              <text x="16" y="34" fill="#fef3c7" font-family="sans-serif" font-size="10" font-weight="800" letter-spacing="2">AUTUMN / WINTER</text>
+              <text x="16" y="72" fill="#ffffff" font-family="Georgia, serif" font-size="20" font-weight="700">Beatles for Sale</text>
+              <text x="16" y="178" fill="#fde68a" font-family="monospace" font-size="10">${numLabel}</text>
+            </svg>`,
+        5: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+              <rect width="200" height="200" fill="#f8fafc"/>
+              <rect x="10" y="10" width="180" height="180" fill="none" stroke="#1d4ed8" stroke-width="3"/>
+              <text x="100" y="42" text-anchor="middle" fill="#1e3a8a" font-family="sans-serif" font-size="11" font-weight="800" letter-spacing="3">THE BEATLES</text>
+              <text x="100" y="114" text-anchor="middle" fill="#dc2626" font-family="Georgia, serif" font-size="42" font-weight="800">HELP!</text>
+              <text x="100" y="174" text-anchor="middle" fill="#1d4ed8" font-family="monospace" font-size="10" font-weight="700">${numLabel}</text>
+            </svg>`,
+        6: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+              <defs>
+                <linearGradient id="g6" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#9a3412"/>
+                  <stop offset="60%" stop-color="#7c2d12"/>
+                  <stop offset="100%" stop-color="#14532d"/>
+                </linearGradient>
+              </defs>
+              <rect width="200" height="200" fill="url(#g6)"/>
+              <path d="M0,128 Q100,104 200,134 L200,200 L0,200 Z" fill="#052e16" opacity="0.75"/>
+              <text x="16" y="46" fill="#ffedd5" font-family="Georgia, serif" font-size="24" font-weight="700" font-style="italic">Rubber Soul</text>
+              <text x="16" y="70" fill="#fed7aa" font-family="sans-serif" font-size="9" font-weight="700" letter-spacing="2">STUDIO CRAFT &amp; DEPTH</text>
+              <text x="16" y="180" fill="#bbf7d0" font-family="monospace" font-size="10">${numLabel}</text>
+            </svg>`,
+        7: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+              <rect width="200" height="200" fill="#fafafa"/>
+              <circle cx="100" cy="100" r="74" fill="none" stroke="#18181b" stroke-width="2" stroke-dasharray="8 5"/>
+              <circle cx="100" cy="100" r="52" fill="none" stroke="#18181b" stroke-width="1.5"/>
+              <rect x="24" y="78" width="152" height="44" fill="#fafafa" stroke="#18181b" stroke-width="2"/>
+              <text x="100" y="106" text-anchor="middle" fill="#09090b" font-family="Georgia, serif" font-size="21" font-weight="800" letter-spacing="1.5">REVOLVER</text>
+              <text x="100" y="188" text-anchor="middle" fill="#27272a" font-family="monospace" font-size="9.5" font-weight="700">${numLabel}</text>
+            </svg>`,
+        8: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+              <defs>
+                <radialGradient id="g8" cx="50%" cy="40%" r="65%">
+                  <stop offset="0%" stop-color="#facc15"/>
+                  <stop offset="50%" stop-color="#e11d48"/>
+                  <stop offset="100%" stop-color="#0369a1"/>
+                </radialGradient>
+              </defs>
+              <rect width="200" height="200" fill="url(#g8)"/>
+              <rect x="18" y="62" width="164" height="72" rx="4" fill="#b91c1c" stroke="#fef08a" stroke-width="2.5"/>
+              <text x="100" y="90" text-anchor="middle" fill="#fef08a" font-family="Georgia, serif" font-size="14" font-weight="800">SGT. PEPPER’S</text>
+              <text x="100" y="112" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="8" font-weight="700" letter-spacing="1.2">LONELY HEARTS CLUB BAND</text>
+              <text x="100" y="182" text-anchor="middle" fill="#fef9c3" font-family="monospace" font-size="10" font-weight="700">${numLabel}</text>
+            </svg>`,
+        9: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+              <defs>
+                <linearGradient id="g9" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#fde047"/>
+                  <stop offset="50%" stop-color="#ec4899"/>
+                  <stop offset="100%" stop-color="#2563eb"/>
+                </linearGradient>
+              </defs>
+              <rect width="200" height="200" fill="url(#g9)"/>
+              <circle cx="100" cy="100" r="58" fill="#ffffff" fill-opacity="0.92"/>
+              <text x="100" y="94" text-anchor="middle" fill="#be185d" font-family="Georgia, serif" font-size="12.5" font-weight="800">MAGICAL</text>
+              <text x="100" y="112" text-anchor="middle" fill="#1d4ed8" font-family="Georgia, serif" font-size="12.5" font-weight="800">MYSTERY TOUR</text>
+              <text x="100" y="186" text-anchor="middle" fill="#ffffff" font-family="monospace" font-size="9.5" font-weight="700">${numLabel}</text>
+            </svg>`,
+        10: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+              <rect width="200" height="200" fill="#ffffff"/>
+              <rect x="6" y="6" width="188" height="188" fill="none" stroke="#e4e4e7" stroke-width="1.5"/>
+              <text x="100" y="98" text-anchor="middle" fill="#71717a" font-family="sans-serif" font-size="14" font-weight="500" letter-spacing="2">The BEATLES</text>
+              <text x="100" y="118" text-anchor="middle" fill="#a1a1aa" font-family="Georgia, serif" font-size="9.5" font-style="italic">“The White Album”</text>
+              <text x="100" y="184" text-anchor="middle" fill="#a1a1aa" font-family="monospace" font-size="9.5">${numLabel}</text>
+            </svg>`,
+        11: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+              <rect width="200" height="200" fill="#0284c7"/>
+              <rect y="128" width="200" height="72" fill="#0369a1"/>
+              <ellipse cx="100" cy="116" rx="64" ry="20" fill="#facc15" stroke="#18181b" stroke-width="2.5"/>
+              <rect x="84" y="84" width="32" height="16" rx="4" fill="#ef4444" stroke="#18181b" stroke-width="2"/>
+              <circle cx="100" cy="76" r="6" fill="#fef08a" stroke="#18181b" stroke-width="1.5"/>
+              <text x="100" y="34" text-anchor="middle" fill="#fef08a" font-family="Georgia, serif" font-size="14" font-weight="800">Yellow Submarine</text>
+              <text x="100" y="184" text-anchor="middle" fill="#e0f2fe" font-family="monospace" font-size="9.5" font-weight="700">${numLabel}</text>
+            </svg>`,
+        12: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+              <rect width="200" height="200" fill="#64748b"/>
+              <rect y="124" width="200" height="76" fill="#334155"/>
+              <rect x="24" y="134" width="152" height="9" fill="#f8fafc"/>
+              <rect x="24" y="150" width="152" height="9" fill="#f8fafc"/>
+              <rect x="24" y="166" width="152" height="9" fill="#f8fafc"/>
+              <rect x="18" y="42" width="164" height="54" fill="#0f172a" fill-opacity="0.72"/>
+              <text x="100" y="68" text-anchor="middle" fill="#ffffff" font-family="Georgia, serif" font-size="17" font-weight="700" letter-spacing="1.5">ABBEY ROAD</text>
+              <text x="100" y="86" text-anchor="middle" fill="#cbd5e1" font-family="monospace" font-size="9.5">${numLabel}</text>
+            </svg>`,
+        13: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+              <rect width="200" height="200" fill="#09090b"/>
+              <rect x="18" y="18" width="164" height="144" fill="none" stroke="#ef4444" stroke-width="2"/>
+              <rect x="28" y="28" width="66" height="56" fill="#27272a"/>
+              <rect x="106" y="28" width="66" height="56" fill="#18181b"/>
+              <rect x="28" y="96" width="66" height="56" fill="#18181b"/>
+              <rect x="106" y="96" width="66" height="56" fill="#27272a"/>
+              <rect x="24" y="72" width="152" height="32" fill="#09090b" fill-opacity="0.9"/>
+              <text x="100" y="94" text-anchor="middle" fill="#ffffff" font-family="Georgia, serif" font-size="17" font-weight="800" letter-spacing="2">LET IT BE</text>
+              <text x="100" y="184" text-anchor="middle" fill="#fca5a5" font-family="monospace" font-size="9.5">${numLabel}</text>
+            </svg>`
+      };
+
+      return designs[lpNumber] || generateGenericVinylSvg(artistName, lpNumber, title, year);
+    }
+
+    // =========================================================================
+    // 3. STATE, MUSICBRAINZ DISCOGRAPHY FETCHER & STREAMING LINKS
+    // =========================================================================
+    const COVER_CACHE_KEY = 'chrono_marathon_covers_v3';
+
+    let state = {
+      artistName: 'The Beatles',
+      albums: BEATLES_ALBUMS,
+      filter: 'all',
+      search: '',
+      isLoading: false
+    };
+
+    let coverCache = {};
+
+    function loadCoverCache() {
+      try {
+        const savedCovers = localStorage.getItem(COVER_CACHE_KEY);
+        if (savedCovers) {
+          coverCache = JSON.parse(savedCovers) || {};
+        }
+      } catch (e) {
+        console.warn('Could not load cover cache:', e);
+      }
+    }
+
+    function saveCoverCache() {
+      try {
+        localStorage.setItem(COVER_CACHE_KEY, JSON.stringify(coverCache));
+      } catch (e) {
+        // Ignore storage quota errors
+      }
+    }
+
+    function getStreamingLinks(artistName, album) {
+      const cleanTitle = album.title.replace(/\s*\("The White Album"\)/, '');
+      const query = encodeURIComponent(`${artistName} ${cleanTitle}`);
+      return {
+        ytMusic: `https://music.youtube.com/search?q=${query}`,
+        spotify: `https://open.spotify.com/search/${query}`,
+        appleMusic: `https://music.apple.com/us/search?term=${query}`
+      };
+    }
+
+    function setStatus(message, { show = true, spinning = false } = {}) {
+      const box = document.getElementById('statusMessage');
+      const text = document.getElementById('statusText');
+      const spinner = document.getElementById('statusSpinner');
+      if (!show) {
+        box.classList.add('hidden');
+        return;
+      }
+      text.textContent = message;
+      spinner.classList.toggle('hidden', !spinning);
+      box.classList.remove('hidden');
+    }
+
+    function formatReleaseDate(dateStr) {
+      if (!dateStr) return 'Unknown Date';
+      if (/^\d{4}$/.test(dateStr)) return dateStr;
+      const parts = dateStr.split('-');
+      const year = parseInt(parts[0], 10);
+      const month = parts[1] ? parseInt(parts[1], 10) - 1 : 0;
+      const day = parts[2] ? parseInt(parts[2], 10) : 1;
+      const dt = new Date(Date.UTC(year, month, day));
+      if (isNaN(dt.getTime())) return dateStr;
+      if (parts.length === 2) {
+        return dt.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+      }
+      return dt.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+    }
+
+    // Curated era definitions (by release year) so non-Beatles artists get real era names.
+    // Add more artists here: key = lowercase canonical artist name (as MusicBrainz returns it).
+    const ERA_PRESETS = {
+      'pink floyd': [
+        { from: 1967, to: 1970, name: 'Barrett Psychedelia & Space-Rock Experiments', desc: 'Syd Barrett whimsy gives way to long-form, avant-garde studio experiments.' },
+        { from: 1971, to: 1976, name: 'Prog Ascendancy', desc: 'Sonic landscapes, the Dark Side breakthrough, and a classic run of concept albums.' },
+        { from: 1977, to: 1983, name: 'Waters Concept Era', desc: 'Bleak, cohesive rock operas dominated by Roger Waters.' },
+        { from: 1984, to: 2020, name: 'Gilmour-Led Later Era', desc: 'Polished, atmospheric returns led by David Gilmour.' }
+      ],
+      'led zeppelin': [
+        { from: 1969, to: 1971, name: 'Blues-Hard Rock Foundations', desc: 'Heavy blues, folk textures, and the birth of the arena-rock template.' },
+        { from: 1972, to: 1975, name: 'Expansive Epics', desc: 'Genre-spanning ambition, funk and reggae touches, and the double-album Physical Graffiti.' },
+        { from: 1976, to: 1999, name: 'Late Era & Final Chapters', desc: 'Darker, leaner albums and posthumous odds-and-ends.' }
+      ],
+      'radiohead': [
+        { from: 1990, to: 1999, name: 'Guitar-Rock to Alt Masterpiece', desc: 'From grunge-adjacent debut to the sweeping paranoia of OK Computer.' },
+        { from: 2000, to: 2006, name: 'Electronic Rupture', desc: 'Kid A and its successors trade guitars for synths, loops, and abstraction.' },
+        { from: 2007, to: 2030, name: 'Independent Era', desc: 'Self-released, rhythm-driven, and increasingly orchestral refinement.' }
+      ],
+      'david bowie': [
+        { from: 1967, to: 1971, name: 'Folk-Pop Beginnings', desc: 'Early experiments, Space Oddity, and the road to Hunky Dory.' },
+        { from: 1972, to: 1976, name: 'Glam & Plastic Soul', desc: 'Ziggy Stardust, Thin White Duke, and constant persona reinvention.' },
+        { from: 1977, to: 1982, name: 'Berlin Trilogy & Art-Rock', desc: 'Ambient, electronic, and angular new-wave experimentation with Brian Eno.' },
+        { from: 1983, to: 2001, name: 'Mainstream & Reinvention', desc: 'Chart-topping pop, band experiments, and industrial/drum-and-bass detours.' },
+        { from: 2002, to: 2030, name: 'Late Renaissance', desc: 'A reflective, surprising final run ending with Blackstar.' }
+      ]
+    };
+
+    const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'];
+
+    function applyEraBuckets(albums, buckets) {
+      // buckets: [{ key, name, desc, test(album) }]
+      const used = new Set();
+      return albums.map(album => {
+        const y = parseInt(album.year, 10);
+        const bucket = buckets.find(bk => bk.test(y)) || buckets[buckets.length - 1];
+        const isFirst = !used.has(bucket.key);
+        used.add(bucket.key);
+        return { ...album, eraKey: bucket.key, era: bucket.name, eraDesc: isFirst ? bucket.desc : '' };
+      });
+    }
+
+    // ---- Auto eras from Wikipedia: parse the artist page's year-based History headings ----
+    const ERA_CACHE_KEY = 'chrono_marathon_eras_v1';
+    const CURRENT_YEAR = new Date().getFullYear();
+
+    function readEraCache(key) {
+      try {
+        const hit = (JSON.parse(localStorage.getItem(ERA_CACHE_KEY) || '{}'))[key];
+        if (hit && Date.now() - hit.t < 14 * 24 * 3600 * 1000) return hit;
+      } catch (_) {}
+      return null;
+    }
+    function writeEraCache(key, eras) {
+      try {
+        const all = JSON.parse(localStorage.getItem(ERA_CACHE_KEY) || '{}');
+        all[key] = { t: Date.now(), eras };
+        localStorage.setItem(ERA_CACHE_KEY, JSON.stringify(all));
+      } catch (_) {}
+    }
+
+    async function wikiApi(params) {
+      const url = 'https://en.wikipedia.org/w/api.php?format=json&origin=*&redirects=1&' + new URLSearchParams(params);
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 8000);
+      try {
+        const res = await fetch(url, { signal: controller.signal });
+        clearTimeout(timer);
+        return res.ok ? await res.json() : null;
+      } catch (_) {
+        clearTimeout(timer);
+        return null;
+      }
+    }
+
+    function stripHtml(str) {
+      return String(str || '').replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&nbsp;/g, ' ')
+        .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(+n)).replace(/&quot;/g, '"').trim();
+    }
+
+    // "1965–1968: Formation" -> { from: 1965, to: 1968, name: 'Formation' }; "1970s" -> 1970-1979
+    function parseHeadingRange(text) {
+      let m = text.match(/(\d{4})(s?)\s*(?:[–—-]|\bto\b)\s*(\d{4}|\d{2}(?!\d)|present|now|today)(s?)/i);
+      let from, to, matched;
+      if (m) {
+        from = parseInt(m[1], 10);
+        if (/present|now|today/i.test(m[3])) to = CURRENT_YEAR;
+        else if (m[3].length === 2) to = Math.floor(from / 100) * 100 + parseInt(m[3], 10);
+        else to = parseInt(m[3], 10);
+        if (m[4]) to += 9;
+        matched = m[0];
+      } else {
+        m = text.match(/\b(1[89]\d0|20[0-2]0)s\b/);
+        if (!m) return null;
+        from = parseInt(m[1], 10);
+        to = from + 9;
+        matched = m[0];
+      }
+      if (!(to >= from) || from < 1900 || from > CURRENT_YEAR + 1) return null;
+      const name = text.replace(matched, ' ').replace(/^[\s:–—\-,;()]+|[\s:–—\-,;()]+$/g, '').replace(/\s+/g, ' ')
+        .replace(/^\W*(and|the)\s+/i, '');
+      return { from, to, name: /[a-z]/i.test(name) ? name.charAt(0).toUpperCase() + name.slice(1) : '' };
+    }
+
+    function sectionBodies(extract) {
+      // Plain-text extract with "== Heading ==" lines -> { normalisedHeading: bodyText }
+      const out = {};
+      const re = /^(={2,6})\s*(.+?)\s*\1\s*$/gm;
+      const marks = [];
+      let m;
+      while ((m = re.exec(extract)) !== null) marks.push({ title: m[2], start: m.index, end: re.lastIndex });
+      marks.forEach((mk, i) => {
+        const body = extract.slice(mk.end, i + 1 < marks.length ? marks[i + 1].start : extract.length).trim();
+        out[mk.title.toLowerCase().replace(/\s+/g, ' ')] = body;
+      });
+      return out;
+    }
+
+    function firstSentences(text, maxLen = 240) {
+      const clean = (text || '').replace(/\[\d+\]/g, '').replace(/\s+/g, ' ').trim();
+      const sentences = clean.split(/(?<=[.!?])\s+(?=[A-Z"“‘'])/).filter(x => x.length > 20);
+      let out = '';
+      for (const sentence of sentences) {
+        if (out && (out + ' ' + sentence).length > maxLen) break;
+        out = (out + ' ' + sentence).trim();
+        if (out.length >= 120) break;
+      }
+      return out.length > maxLen + 40 ? out.slice(0, maxLen).replace(/\s+\S*$/, '') + '…' : out;
+    }
+
+    async function findArtistWikiTitle(name) {
+      const candidates = [name, `${name} (band)`, `${name} (musician)`, `${name} (singer)`, `${name} (rapper)`, `${name} (group)`];
+      const data = await wikiApi({
+        action: 'query', titles: candidates.join('|'), prop: 'pageprops|extracts',
+        ppprop: 'disambiguation', exintro: 1, explaintext: 1, exsentences: 2, exlimit: 20
+      });
+      if (!data || !data.query) return null;
+      const pages = Object.values(data.query.pages || {});
+      const normalized = data.query.normalized || [];
+      const redirects = data.query.redirects || [];
+      const music = /band|group|duo|trio|singer|musician|rapper|songwriter|composer|producer|vocalist|artist/i;
+      for (const c of candidates) {
+        let t = (normalized.find(n => n.from === c) || {}).to || c;
+        t = (redirects.find(r => r.from === t) || {}).to || t;
+        const pg = pages.find(x => x.title === t);
+        if (!pg || 'missing' in pg || (pg.pageprops && 'disambiguation' in pg.pageprops)) continue;
+        if (music.test(pg.extract || '')) return pg.title;
+      }
+      return null;
+    }
+
+    async function fetchWikipediaEras(artistName) {
+      const key = artistName.toLowerCase();
+      const cached = readEraCache(key);
+      if (cached) return cached.eras;
+
+      let eras = null;
+      try {
+        const title = await findArtistWikiTitle(artistName);
+        if (title) {
+          const [secData, textData] = await Promise.all([
+            wikiApi({ action: 'parse', page: title, prop: 'sections' }),
+            wikiApi({ action: 'query', titles: title, prop: 'extracts', explaintext: 1, exsectionformat: 'wiki' })
+          ]);
+          const sections = ((secData && secData.parse && secData.parse.sections) || [])
+            .map(sec => ({ level: sec.level, heading: stripHtml(sec.line) }))
+            .map(sec => ({ ...sec, range: parseHeadingRange(sec.heading) }))
+            .filter(sec => sec.range);
+
+          // Use the heading level that carries the most year ranges (shallowest wins ties)
+          const byLevel = {};
+          sections.forEach(sec => { (byLevel[sec.level] = byLevel[sec.level] || []).push(sec); });
+          const levels = Object.keys(byLevel).sort((a, b) => byLevel[b].length - byLevel[a].length || a - b);
+          const chosen = levels.length ? byLevel[levels[0]] : [];
+
+          if (chosen.length >= 2) {
+            const page = textData && textData.query ? Object.values(textData.query.pages || {})[0] : null;
+            const bodies = sectionBodies((page && page.extract) || '');
+            eras = chosen
+              .map(sec => ({
+                from: sec.range.from,
+                to: sec.range.to,
+                name: sec.range.name,
+                desc: firstSentences(bodies[sec.heading.toLowerCase().replace(/\s+/g, ' ')] || '')
+              }))
+              .sort((a, b) => a.from - b.from);
+          }
+        }
+      } catch (_) {
+        eras = null;
+      }
+      writeEraCache(key, eras);
+      return eras;
+    }
+
+    // Map albums onto the Wikipedia eras. Returns null when the headings don't fit this discography.
+    function buildWikiEras(albums, eras) {
+      const years = albums.map(a => parseInt(a.year, 10) || 0);
+      let covered = 0;
+      const assign = years.map(y => {
+        let idx = eras.findIndex(e => y >= e.from && y <= e.to);
+        if (idx >= 0) { covered++; return idx; }
+        let best = -1, bestDist = Infinity;
+        eras.forEach((e, i) => {
+          const d = Math.min(Math.abs(y - e.from), Math.abs(y - e.to));
+          if (d < bestDist) { bestDist = d; best = i; }
+        });
+        return bestDist <= 5 ? best : -1;
+      });
+      if (covered / albums.length < 0.7 || assign.includes(-1)) return null;
+
+      const used = [...new Set(assign)].sort((a, b) => a - b);
+      if (used.length < 2 || used.length > 8) return null;
+
+      const meta = used.map((eraIdx, n) => {
+        const ys = years.filter((_, i) => assign[i] === eraIdx);
+        const lo = Math.min(...ys), hi = Math.max(...ys);
+        const range = lo === hi ? `${lo}` : `${lo}–${hi}`;
+        const e = eras[eraIdx];
+        return {
+          eraIdx,
+          key: `Era ${ROMAN[n]}`,
+          name: e.name ? `Era ${ROMAN[n]} — ${e.name} (${range})` : `Era ${ROMAN[n]} — ${range}`,
+          desc: e.desc || `${ys.length} studio album${ys.length === 1 ? '' : 's'}, ${range}.`
+        };
+      });
+      const seen = new Set();
+      return albums.map((album, i) => {
+        const m = meta.find(x => x.eraIdx === assign[i]);
+        const isFirst = !seen.has(m.key);
+        seen.add(m.key);
+        return { ...album, eraKey: m.key, era: m.name, eraDesc: isFirst ? m.desc : '' };
+      });
+    }
+
+    function buildDynamicEras(albums, artistName = '', wikiEras = null) {
+      // 1) Curated eras for known artists
+      const preset = ERA_PRESETS[(artistName || '').toLowerCase()];
+      if (preset) {
+        const buckets = preset.map((e, i) => ({
+          key: `Era ${ROMAN[i]}`,
+          name: `Era ${ROMAN[i]} — ${e.name}`,
+          desc: e.desc,
+          test: y => y >= e.from && y <= e.to
+        }));
+        return applyEraBuckets(albums, buckets);
+      }
+
+      // 2) Eras parsed from the artist's Wikipedia page
+      if (wikiEras) {
+        const fromWiki = buildWikiEras(albums, wikiEras);
+        if (fromWiki) return fromWiki;
+      }
+
+      // 3) Auto eras: split at the biggest release gaps (hiatuses), keeping >= 2 albums per era
+      const years = albums.map(a => parseInt(a.year, 10) || 0);
+      const targetEras = albums.length < 5 ? 1 : Math.min(4, Math.floor(albums.length / 3));
+      const cuts = [];
+      if (targetEras > 1) {
+        const gaps = [];
+        for (let i = 2; i <= albums.length - 2; i++) {
+          gaps.push({ idx: i, gap: years[i] - years[i - 1] });
+        }
+        gaps.sort((x, y) => y.gap - x.gap || x.idx - y.idx);
+        for (const g of gaps) {
+          if (cuts.length >= targetEras - 1) break;
+          if (cuts.every(c => Math.abs(c - g.idx) >= 2)) cuts.push(g.idx);
+        }
+        cuts.sort((x, y) => x - y);
+      }
+      const names = targetEras === 1 ? ['Studio Run']
+        : ['Early Years', 'Middle Years', 'Later Years', 'Recent Work'].slice(0, cuts.length + 1);
+      if (cuts.length + 1 === 4) names[2] = 'Later Years';
+
+      const buckets = [];
+      const bounds = [0, ...cuts, albums.length];
+      for (let i = 0; i < bounds.length - 1; i++) {
+        const slice = albums.slice(bounds[i], bounds[i + 1]);
+        const y1 = slice[0].year, y2 = slice[slice.length - 1].year;
+        const range = y1 === y2 ? y1 : `${y1}–${y2}`;
+        buckets.push({
+          key: `Era ${ROMAN[i]}`,
+          name: `Era ${ROMAN[i]} — ${names[i]} (${range})`,
+          desc: `${slice.length} studio album${slice.length === 1 ? '' : 's'}, ${range}.`,
+          start: bounds[i],
+          end: bounds[i + 1]
+        });
+      }
+      return albums.map((album, idx) => {
+        const bk = buckets.find(b => idx >= b.start && idx < b.end);
+        const isFirst = idx === bk.start;
+        return { ...album, eraKey: bk.key, era: bk.name, eraDesc: isFirst ? bk.desc : '' };
+      });
+    }
+
+    async function loadArtistDiscography(rawQuery, { updateUrl = true } = {}) {
+      const query = (rawQuery || '').trim();
+      if (!query) return;
+
+      // Built-in curated mode for The Beatles
+      if (query.toLowerCase() === 'the beatles' || query.toLowerCase() === 'beatles') {
+        state.artistName = 'The Beatles';
+        state.albums = BEATLES_ALBUMS;
+        state.filter = 'all';
+        state.search = '';
+        document.getElementById('searchInput').value = '';
+        document.getElementById('artistInput').value = 'The Beatles';
+        setStatus('', { show: false });
+        updateHeaderAndBanner();
+        renderEraPills();
+        render();
+        resolveAllCovers(false);
+        resolveAllNotes();
+        if (updateUrl) syncArtistUrl('The Beatles');
+        return;
+      }
+
+      state.isLoading = true;
+      setStatus(`Searching MusicBrainz for "${query}" studio albums (may retry if the server is busy)...`, { show: true, spinning: true });
+
+      try {
+        const cacheKey = query.toLowerCase();
+        let canonicalName, artistId, studioGroups;
+        const cached = readDiscogCache(cacheKey);
+
+        if (cached) {
+          ({ canonicalName, artistId } = cached);
+          studioGroups = cached.groups;
+        } else {
+          // 1. Find the artist MBID
+          const artistData = await mbFetchJson(
+            `https://musicbrainz.org/ws/2/artist/?query=artist:${encodeURIComponent(query)}&fmt=json&limit=5`
+          );
+          const artists = artistData.artists || [];
+          if (artists.length === 0) {
+            setStatus(`No artist found matching "${query}". Try a different spelling.`, { show: true, spinning: false });
+            state.isLoading = false;
+            return;
+          }
+          canonicalName = artists[0].name;
+          artistId = artists[0].id;
+
+          setStatus(`Fetching chronological studio albums for ${canonicalName}...`, { show: true, spinning: true });
+
+          // 2. Fetch official studio release-groups (primary type = Album, no secondary types)
+          const rgData = await mbFetchJson(
+            `https://musicbrainz.org/ws/2/release-group?artist=${artistId}&type=album&limit=100&fmt=json`
+          );
+          studioGroups = (rgData['release-groups'] || [])
+            .filter(rg => {
+              const primary = (rg['primary-type'] || '').toLowerCase();
+              const secondary = (rg['secondary-types'] || []);
+              return primary === 'album' && secondary.length === 0 && rg['first-release-date'];
+            })
+            .sort((a, b) => (a['first-release-date'] || '9999').localeCompare(b['first-release-date'] || '9999'))
+            .map(rg => ({ id: rg.id, title: rg.title, date: rg['first-release-date'] }));
+
+          if (studioGroups.length === 0) {
+            setStatus(`No standalone studio albums with release dates found for ${canonicalName}.`, { show: true, spinning: false });
+            state.isLoading = false;
+            return;
+          }
+          writeDiscogCache(cacheKey, canonicalName, artistId, studioGroups);
+        }
+
+        const mapped = studioGroups.map((rg, idx) => {
+          const rawDate = rg.date || '';
+          const year = rawDate.slice(0, 4);
+          return {
+            id: `mb-${artistId}-${rg.id}`,
+            lpNumber: idx + 1,
+            title: rg.title,
+            releaseDate: formatReleaseDate(rawDate),
+            year,
+            notes: idx === 0
+              ? `Debut studio album by ${canonicalName} (${year}). Start the chrono marathon here.`
+              : idx === studioGroups.length - 1
+                ? `Studio album #${idx + 1} in ${canonicalName}’s chronological run (${year}).`
+                : `Studio album #${idx + 1} (${year}) — listen in sequence to trace ${canonicalName}’s evolution.`,
+            searchQueries: [`${canonicalName} ${rg.title}`, `${rg.title} ${canonicalName}`],
+            mbReleaseGroupId: rg.id
+          };
+        });
+
+        let wikiEras = null;
+        if (!ERA_PRESETS[canonicalName.toLowerCase()]) {
+          setStatus(`Analysing eras for ${canonicalName}...`, { show: true, spinning: true });
+          wikiEras = await fetchWikipediaEras(canonicalName);
+        }
+
+        state.artistName = canonicalName;
+        state.albums = applyCachedNotes(buildDynamicEras(mapped, canonicalName, wikiEras));
+        state.filter = 'all';
+        state.search = '';
+        document.getElementById('searchInput').value = '';
+        document.getElementById('artistInput').value = canonicalName;
+
+        setStatus('', { show: false });
+        updateHeaderAndBanner();
+        renderEraPills();
+        render();
+        resolveAllCovers(false);
+        resolveAllNotes();
+        if (updateUrl) syncArtistUrl(canonicalName);
+      } catch (err) {
+        console.error(err);
+        setStatus('MusicBrainz is busy right now (its free server rate-limits shared IPs). Wait a minute and try again.', { show: true, spinning: false });
+      } finally {
+        state.isLoading = false;
+      }
+    }
+
+    function syncArtistUrl(artistName) {
+      try {
+        const url = new URL(window.location.href);
+        if (artistName.toLowerCase() === 'the beatles') {
+          url.searchParams.delete('artist');
+        } else {
+          url.searchParams.set('artist', artistName);
+        }
+        window.history.replaceState({}, '', url.toString());
+      } catch (_) {
+        // Ignore in sandboxed iframes
+      }
+    }
+
+    function updateHeaderAndBanner() {
+      const total = state.albums.length;
+      const first = state.albums[0];
+      const last = state.albums[total - 1];
+      const span = first && last && first.year && last.year
+        ? ` (${first.year}–${last.year})`
+        : '';
+
+      document.title = `${state.artistName} Chrono Marathon — Interactive Discography Guide`;
+      document.getElementById('headerSubtitle').textContent = `Core Studio Discography${span}`;
+      document.getElementById('headerTitle').textContent = `${state.artistName} Chrono Marathon`;
+      document.getElementById('albumCountBadge').textContent = `${total} Studio ${total === 1 ? 'LP' : 'LPs'}`;
+      document.getElementById('footerSummary').textContent = `${state.artistName} Chrono Marathon Listening Guide • ${total} Core Studio Albums${span}`;
+
+      if (first) {
+        document.getElementById('bannerDescription').innerHTML =
+          `Start with <em>${escapeHtml(first.title)}</em> (${escapeHtml(first.year || 'Debut')}) and listen straight through all ${total} studio albums by <strong>${escapeHtml(state.artistName)}</strong> in chronological release order. Jump directly into each LP on YouTube Music, Spotify, or Apple Music.`;
+      }
+    }
+
+    function renderEraPills() {
+      const container = document.getElementById('eraFilterContainer');
+      const total = state.albums.length;
+      const uniqueEras = [];
+      const seen = new Set();
+
+      state.albums.forEach(a => {
+        if (!seen.has(a.eraKey)) {
+          seen.add(a.eraKey);
+          uniqueEras.push(a.eraKey);
+        }
+      });
+
+      const pills = [
+        `<button data-filter="all" class="filter-btn active px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer bg-zinc-900 text-white dark:bg-amber-500 dark:text-zinc-950 shrink-0">
+          All ${total} Albums
+        </button>`,
+        ...uniqueEras.map(eraKey => `
+          <button data-filter="${escapeHtml(eraKey)}" class="filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer bg-stone-200/80 text-stone-700 hover:bg-stone-300/80 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700 shrink-0">
+            ${escapeHtml(eraKey)}
+          </button>
+        `)
+      ];
+
+      container.innerHTML = pills.join('');
+
+      container.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          container.querySelectorAll('.filter-btn').forEach(b => {
+            b.classList.remove('active', 'bg-zinc-900', 'text-white', 'dark:bg-amber-500', 'dark:text-zinc-950');
+            b.classList.add('bg-stone-200/80', 'text-stone-700', 'dark:bg-zinc-800', 'dark:text-zinc-300');
+          });
+          btn.classList.add('active', 'bg-zinc-900', 'text-white', 'dark:bg-amber-500', 'dark:text-zinc-950');
+          btn.classList.remove('bg-stone-200/80', 'text-stone-700', 'dark:bg-zinc-800', 'dark:text-zinc-300');
+
+          state.filter = btn.getAttribute('data-filter');
+          render();
+        });
+      });
+    }
+
+    // =========================================================================
+    // 4. RESILIENT ARTWORK LOOKUP (MusicBrainz + Cover Art Archive + SVG Fallback)
+    // =========================================================================
+    function isSafeImageUrl(url) {
+      if (!url || typeof url !== 'string') return false;
+      try {
+        const parsed = new URL(url.trim());
+        return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function verifyAndApplyImage(albumId, url, { persistCache = false } = {}) {
+      return new Promise((resolve) => {
+        if (!isSafeImageUrl(url)) return resolve(false);
+
+        const tester = new Image();
+        tester.referrerPolicy = 'no-referrer';
+        tester.onload = () => {
+          if (tester.naturalWidth > 0 && tester.naturalHeight > 0) {
+            if (persistCache) {
+              coverCache[albumId] = url;
+              saveCoverCache();
+            }
+            const imgEl = document.querySelector(`img[data-cover-id="${albumId}"]`);
+            const svgEl = document.querySelector(`div[data-svg-id="${albumId}"]`);
+            if (imgEl) {
+              imgEl.src = url;
+              imgEl.classList.remove('hidden');
+            }
+            if (svgEl) {
+              svgEl.classList.add('hidden');
+            }
+            resolve(true);
+          } else {
+            resolve(false);
+          }
+        };
+        tester.onerror = () => {
+          const imgEl = document.querySelector(`img[data-cover-id="${albumId}"]`);
+          const svgEl = document.querySelector(`div[data-svg-id="${albumId}"]`);
+          if (imgEl) imgEl.classList.add('hidden');
+          if (svgEl) svgEl.classList.remove('hidden');
+          resolve(false);
+        };
+        tester.src = url;
+      });
+    }
+
+    const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+    // ---- MusicBrainz client: one request at a time, >=1.1s apart, retry when "server busy" ----
+    let mbQueue = Promise.resolve();
+    let mbLastCall = 0;
+    function mbFetchJson(url, { retries = 4 } = {}) {
+      const run = async () => {
+        for (let attempt = 0; attempt <= retries; attempt++) {
+          const wait = Math.max(0, mbLastCall + 1100 - Date.now());
+          if (wait) await sleep(wait);
+          mbLastCall = Date.now();
+          try {
+            const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+            if (res.ok) return await res.json();
+            if (res.status !== 503 && res.status !== 429) throw new Error(`MusicBrainz HTTP ${res.status}`);
+          } catch (err) {
+            // A 503 from MusicBrainz often has no CORS headers, so the browser reports a network error: retry too
+            if (err && /HTTP (?!503|429)/.test(String(err.message))) throw err;
+          }
+          if (attempt < retries) await sleep(2500 * Math.pow(2, attempt)); // 2.5s, 5s, 10s, 20s
+        }
+        throw new Error('MusicBrainz is busy');
+      };
+      const result = mbQueue.then(run, run);
+      mbQueue = result.catch(() => {});
+      return result;
+    }
+
+    // Cache discographies so a repeat search never touches MusicBrainz
+    const MB_CACHE_KEY = 'beatles_chrono_mb_discog_v1';
+    function readDiscogCache(key) {
+      try {
+        const all = JSON.parse(localStorage.getItem(MB_CACHE_KEY) || '{}');
+        const hit = all[key];
+        if (hit && Date.now() - hit.t < 7 * 24 * 3600 * 1000) return hit;
+      } catch (_) {}
+      return null;
+    }
+    function writeDiscogCache(key, canonicalName, artistId, groups) {
+      try {
+        const all = JSON.parse(localStorage.getItem(MB_CACHE_KEY) || '{}');
+        all[key] = { t: Date.now(), canonicalName, artistId, groups };
+        localStorage.setItem(MB_CACHE_KEY, JSON.stringify(all));
+      } catch (_) {}
+    }
+
+    const caaUrl = (mbid) => `https://coverartarchive.org/release-group/${mbid}/front-500`;
+
+    // Curated albums (e.g. The Beatles) use placeholder MBIDs, so look up the real release-group first.
+    // MusicBrainz allows ~1 request/second, so callers space these out.
+    async function lookupReleaseGroupIds(album, artistName) {
+      const esc = (x) => String(x).replace(/[’‘]/g, "'").replace(/["\\]/g, ' ');
+      const q = `releasegroup:"${esc(album.title)}" AND artist:"${esc(artistName)}" AND primarytype:album`;
+      const url = `https://musicbrainz.org/ws/2/release-group/?query=${encodeURIComponent(q)}&fmt=json&limit=5`;
+      try {
+        const data = await mbFetchJson(url, { retries: 2 });
+        const norm = (x) => (x || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+        const t = norm(album.title);
+        const bad = /live|compilation|remix|demo|dj-mix|mixtape|street|interview|audiobook|spokenword|audio drama/i;
+        const groups = (data['release-groups'] || []).filter(rg => !(rg['secondary-types'] || []).some(t => bad.test(t)));
+        groups.sort((x, y) => (norm(y.title) === t) - (norm(x.title) === t) || (y.score || 0) - (x.score || 0));
+        return groups.map(rg => rg.id);
+      } catch (_) {
+        return [];
+      }
+    }
+
+    // Wikipedia album article lead image (CORS-enabled, no key, generous rate limits)
+    async function fetchWikipediaCover(album, artistName) {
+      const base = 'https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=600';
+      const norm = (x) => (x || '').toLowerCase().replace(/\(.*?\)/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
+      const getPages = async (url) => {
+        try {
+          const res = await fetch(url);
+          if (!res.ok) return [];
+          const data = await res.json();
+          return Object.values((data.query && data.query.pages) || {});
+        } catch (_) { return []; }
+      };
+      if (album.wikiTitle) {
+        const pages = await getPages(`${base}&titles=${encodeURIComponent(album.wikiTitle)}`);
+        const hit = pages.find(pg => pg.thumbnail && pg.thumbnail.source);
+        if (hit) return hit.thumbnail.source;
+
+        // pageimages gave nothing for this article: scan the article's embedded images for the cover
+        const imgUrl = 'https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1'
+          + `&titles=${encodeURIComponent(album.wikiTitle)}&generator=images&gimlimit=30`
+          + '&prop=imageinfo&iiprop=url|size|mime&iiurlwidth=600';
+        const files = await getPages(imgUrl);
+        const words = norm(album.title).split(' ').filter(w => w.length > 2);
+        const scored = files
+          .map(f => ({ f, info: (f.imageinfo || [])[0] }))
+          .filter(({ f, info }) => info && /^image\/(jpeg|png)$/.test(info.mime || '')
+            && info.width >= 250 && info.height >= 250
+            && info.width / info.height > 0.85 && info.width / info.height < 1.18
+            && !/logo|icon|flag|commons|wiki|symbol|signature|map|stamp|edit|question/i.test(f.title))
+          .map(({ f, info }) => {
+            const name = norm(f.title.replace(/^File:/i, ''));
+            let score = words.filter(w => name.includes(w)).length;
+            if (/cover|album|uk|lp/.test(name)) score += 2;
+            return { url: info.thumburl || info.url, score };
+          })
+          .sort((x, y) => y.score - x.score);
+        if (scored.length) return scored[0].url;
+      }
+      const t = norm(album.title);
+      const terms = [`${album.title} ${artistName} album`, `${album.title} (${artistName} album)`];
+      for (const term of terms) {
+        const pages = await getPages(`${base}&generator=search&gsrlimit=5&gsrsearch=${encodeURIComponent(term)}`);
+        pages.sort((x, y) => (x.index || 99) - (y.index || 99));
+        const hit = pages.find(pg => pg.thumbnail && pg.thumbnail.source && (norm(pg.title) === t || norm(pg.title).includes(t)));
+        if (hit) return hit.thumbnail.source;
+      }
+      return null;
+    }
+
+    async function resolveAlbumCover(album, artistName, forceRefresh = false) {
+      if (!forceRefresh && coverCache[album.id] && isSafeImageUrl(coverCache[album.id])) {
+        return verifyAndApplyImage(album.id, coverCache[album.id], { persistCache: false });
+      }
+
+      const isMb = album.id.startsWith('mb-') && album.mbReleaseGroupId;
+
+      // 1) Real MusicBrainz release-group -> Cover Art Archive
+      if (isMb && await verifyAndApplyImage(album.id, caaUrl(album.mbReleaseGroupId), { persistCache: true })) {
+        return true;
+      }
+
+      // 2) Wikipedia album article image
+      const wikiUrl = await fetchWikipediaCover(album, artistName);
+      if (wikiUrl && await verifyAndApplyImage(album.id, wikiUrl, { persistCache: true })) return true;
+
+      // 3) Curated albums have placeholder MBIDs: look up real release-group IDs, then Cover Art Archive
+      if (!isMb) {
+        const ids = await lookupReleaseGroupIds(album, artistName);
+        for (const id of ids.slice(0, 3)) {
+          if (await verifyAndApplyImage(album.id, caaUrl(id), { persistCache: true })) return true;
+        }
+      }
+      return false;
+    }
+
+    // ---- Unique per-album notes from Wikipedia (non-curated artists) ----
+    const NOTE_CACHE_KEY = 'chrono_marathon_notes_v1';
+    let noteCache = {};
+    try { noteCache = JSON.parse(localStorage.getItem(NOTE_CACHE_KEY) || '{}') || {}; } catch (_) {}
+    function saveNoteCache() {
+      try { localStorage.setItem(NOTE_CACHE_KEY, JSON.stringify(noteCache)); } catch (_) {}
+    }
+    function applyCachedNotes(albums) {
+      return albums.map(a => noteCache[a.id] ? { ...a, notes: noteCache[a.id] } : a);
+    }
+
+    function summariseExtract(text) {
+      const clean = (text || '').replace(/\[\d+\]/g, '').replace(/\s+/g, ' ').trim();
+      const sentences = clean.split(/(?<=[.!?])\s+(?=[A-Z"“‘'])/).filter(x => x.length > 20);
+      if (sentences.length === 0) return '';
+      // Sentence 1 is usually "X is the Nth studio album by Y, released on <date>" (already shown), so prefer what follows
+      const body = sentences.length > 1 ? sentences.slice(1) : sentences;
+      let out = '';
+      for (const sentence of body) {
+        if ((out + ' ' + sentence).trim().length > 320 && out) break;
+        out = (out + ' ' + sentence).trim();
+        if (out.length >= 160) break;
+      }
+      return out.length > 360 ? out.slice(0, 357).replace(/\s+\S*$/, '') + '…' : out;
+    }
+
+    async function fetchWikipediaNote(album, artistName) {
+      const norm = (x) => (x || '').toLowerCase().replace(/\(.*?\)/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
+      const t = norm(album.title);
+      const artistKey = norm(artistName).replace(/^the /, '');
+      const base = 'https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=extracts&exintro=1&explaintext=1&exsentences=5&exlimit=5&generator=search&gsrlimit=5&gsrsearch=';
+      const terms = [`${album.title} ${artistName} album`, `${album.title} (${artistName} album)`];
+      for (const term of terms) {
+        try {
+          const res = await fetch(base + encodeURIComponent(term));
+          if (!res.ok) continue;
+          const data = await res.json();
+          const pages = Object.values((data.query && data.query.pages) || {}).sort((x, y) => (x.index || 99) - (y.index || 99));
+          // Must be about this album and this artist, so a generic word like "Animals" never matches the wrong article
+          const hit = pages.find(pg => pg.extract
+            && (norm(pg.title) === t || norm(pg.title).includes(t))
+            && norm(pg.extract).includes(artistKey)
+            && /album|record|LP|EP/i.test(pg.extract));
+          if (hit) {
+            const note = summariseExtract(hit.extract);
+            if (note) return note;
+          }
+        } catch (_) {}
+      }
+      return '';
+    }
+
+    async function resolveAllNotes() {
+      const albums = state.albums;
+      const artist = state.artistName;
+      for (const album of albums) {
+        if (state.albums !== albums) return; // artist switched
+        if (!album.id.startsWith('mb-') || noteCache[album.id]) continue;
+        const note = await fetchWikipediaNote(album, artist);
+        if (note) {
+          noteCache[album.id] = note;
+          saveNoteCache();
+          album.notes = note;
+          const el = document.querySelector(`p[data-note-id="${album.id}"]`);
+          if (el) el.textContent = note;
+        }
+        await sleep(200);
+      }
+    }
+
+    async function resolveAllCovers(forceRefresh = false, onProgress = null) {
+      const currentAlbums = state.albums;
+      const currentArtist = state.artistName;
+      if (forceRefresh) {
+        currentAlbums.forEach(a => {
+          delete coverCache[a.id];
+          // Reset UI to the SVG sleeve so the refresh is visible
+          const imgEl = document.querySelector(`img[data-cover-id="${a.id}"]`);
+          const svgEl = document.querySelector(`div[data-svg-id="${a.id}"]`);
+          if (imgEl) { imgEl.classList.add('hidden'); imgEl.removeAttribute('src'); }
+          if (svgEl) svgEl.classList.remove('hidden');
+        });
+        saveCoverCache();
+      }
+      let done = 0, ok = 0;
+      for (const album of currentAlbums) {
+        let found = false;
+        try { found = await resolveAlbumCover(album, currentArtist, forceRefresh); } catch (_) {}
+        done++;
+        if (found) ok++;
+        if (onProgress) onProgress(done, currentAlbums.length, ok);
+        // Skip the pause for cache hits; space out network lookups to stay under MusicBrainz rate limits
+        if (forceRefresh || !coverCache[album.id]) await sleep(300);
+        if (state.albums !== currentAlbums) break; // artist switched mid-run
+      }
+      return { ok, total: currentAlbums.length };
+    }
+
+    // =========================================================================
+    // 5. RENDERING & INTERACTIONS
+    // =========================================================================
+    function getFilteredAlbums() {
+      return state.albums.filter(album => {
+        if (state.filter !== 'all' && album.eraKey !== state.filter) {
+          return false;
+        }
+
+        if (state.search.trim()) {
+          const q = state.search.toLowerCase();
+          const haystack = `${album.lpNumber} ${album.title} ${album.releaseDate} ${album.notes} ${album.era}`.toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function render() {
+      const container = document.getElementById('erasContainer');
+      const emptyState = document.getElementById('emptyState');
+      const filtered = getFilteredAlbums();
+      const totalAlbums = state.albums.length;
+
+      if (filtered.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      const eraGroups = [];
+      const eraMap = new Map();
+
+      filtered.forEach(album => {
+        if (!eraMap.has(album.era)) {
+          const meta = state.albums.find(a => a.era === album.era && a.eraDesc) || {};
+          const group = {
+            name: album.era,
+            desc: meta.eraDesc || '',
+            items: []
+          };
+          eraMap.set(album.era, group);
+          eraGroups.push(group);
+        }
+        eraMap.get(album.era).items.push(album);
+      });
+
+      container.innerHTML = eraGroups.map(group => {
+        const allEraItems = state.albums.filter(a => a.era === group.name);
+
+        const cardsHtml = group.items.map(album => {
+          const activeRemoteUrl = (coverCache[album.id] && isSafeImageUrl(coverCache[album.id]))
+            ? coverCache[album.id]
+            : '';
+          const svgArt = generateAlbumSvg(state.artistName, album.lpNumber, album.title, album.year);
+          const links = getStreamingLinks(state.artistName, album);
+
+          return `
+            <article data-album-id="${album.id}"
+              class="rounded-2xl border transition-all duration-200 p-4 sm:p-5 flex flex-col sm:flex-row gap-4 sm:gap-5 bg-white dark:bg-zinc-900 border-stone-300/90 dark:border-zinc-800 shadow-xs hover:border-amber-500/70 dark:hover:border-amber-500/50">
+              
+              <!-- Left Column: Order Badge + Guaranteed Cover Art -->
+              <div class="flex items-center sm:items-start gap-3.5 shrink-0">
+                <div class="w-8 text-center font-mono text-sm font-extrabold text-amber-700 dark:text-amber-400 pt-1">
+                  #${album.lpNumber}
+                </div>
+
+                <div class="relative w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden border border-stone-300 dark:border-zinc-700 shadow-sm shrink-0 bg-zinc-900">
+                  <!-- Always-present SVG Sleeve Fallback -->
+                  <div data-svg-id="${album.id}" class="w-full h-full ${activeRemoteUrl ? 'hidden' : ''}">
+                    ${svgArt}
+                  </div>
+                  <!-- Optional High-Res Image Upgrade -->
+                  <img data-cover-id="${album.id}"
+                    src="${escapeHtml(activeRemoteUrl)}"
+                    alt="${escapeHtml(album.title)} album cover"
+                    referrerpolicy="no-referrer"
+                    class="w-full h-full object-cover ${activeRemoteUrl ? '' : 'hidden'}" />
+                </div>
+              </div>
+
+              <!-- Middle Column: Album Title, Release Date, & Marathon Notes -->
+              <div class="flex-1 min-w-0 flex flex-col justify-between">
+                <div>
+                  <div class="flex flex-wrap items-center gap-2 mb-1">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border bg-amber-100 text-amber-900 border-amber-300 dark:bg-amber-950/80 dark:text-amber-300 dark:border-amber-700/70">
+                      Studio LP ${album.lpNumber} of ${totalAlbums}
+                    </span>
+                    <span class="text-xs font-medium text-stone-500 dark:text-zinc-400">
+                      ${escapeHtml(album.releaseDate)}
+                    </span>
+                  </div>
+
+                  <h3 class="font-serif text-lg sm:text-xl font-bold leading-snug text-ink dark:text-zinc-100">
+                    ${escapeHtml(album.title)}
+                  </h3>
+
+                  <p data-note-id="${album.id}" class="mt-1 text-xs sm:text-sm text-stone-600 dark:text-zinc-300 leading-relaxed">
+                    ${escapeHtml(album.notes)}
+                  </p>
+                </div>
+
+                <!-- Streaming Platform Links -->
+                <div class="mt-3 pt-2.5 border-t border-stone-200/70 dark:border-zinc-800/80 flex flex-wrap items-center gap-2">
+                  <a href="${links.ytMusic}" target="_blank" rel="noopener noreferrer"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-red-200 bg-red-50 text-red-700 hover:bg-red-100 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300 dark:hover:bg-red-950/70 transition">
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 16.5c-3.58 0-6.5-2.92-6.5-6.5S8.42 5.5 12 5.5s6.5 2.92 6.5 6.5-2.92 6.5-6.5 6.5zm-2-9.5v6l5.2-3-5.2-3z"/>
+                    </svg>
+                    <span>YouTube Music</span>
+                  </a>
+
+                  <a href="${links.spotify}" target="_blank" rel="noopener noreferrer"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-950/70 transition">
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm4.586 14.424a.622.622 0 01-.857.207c-2.348-1.435-5.304-1.76-8.785-.964a.623.623 0 01-.277-1.215c3.809-.87 7.076-.496 9.713 1.115a.623.623 0 01.206.857zm1.224-2.723a.78.78 0 01-1.072.257c-2.687-1.652-6.785-2.131-9.965-1.166a.78.78 0 01-.452-1.492c3.632-1.102 8.147-.568 11.234 1.328a.78.78 0 01.255 1.073zm.105-2.835C14.692 8.95 9.375 8.775 6.297 9.71a.937.937 0 11-.543-1.793c3.532-1.072 9.404-.865 13.115 1.338a.937.937 0 01-.954 1.611z"/>
+                    </svg>
+                    <span>Spotify</span>
+                  </a>
+
+                  <a href="${links.appleMusic}" target="_blank" rel="noopener noreferrer"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-pink-200 bg-pink-50 text-pink-700 hover:bg-pink-100 dark:border-pink-900/60 dark:bg-pink-950/40 dark:text-pink-300 dark:hover:bg-pink-950/70 transition">
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.5 13.25a2.25 2.25 0 11-1.5-2.12V9.3l-5 1.15v5.8a2.25 2.25 0 11-1.5-2.12V8.25c0-.43.3-.8.72-.9l6.5-1.5a.92.92 0 011.13.9v8.5h-.35z"/>
+                    </svg>
+                    <span>Apple Music</span>
+                  </a>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        return `
+          <section class="space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-2 border-b-2 border-ink dark:border-zinc-700">
+              <div>
+                <h2 class="font-serif text-xl sm:text-2xl font-extrabold tracking-tight">${escapeHtml(group.name)}</h2>
+                <p class="text-xs sm:text-sm text-stone-600 dark:text-zinc-400">${escapeHtml(group.desc)}</p>
+              </div>
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 shrink-0">
+                ${allEraItems.length} ${allEraItems.length === 1 ? 'Album' : 'Albums'}
+              </span>
+            </div>
+            <div class="grid grid-cols-1 gap-3.5">
+              ${cardsHtml}
+            </div>
+          </section>
+        `;
+      }).join('');
+
+      state.albums.forEach(album => {
+        if (coverCache[album.id] && isSafeImageUrl(coverCache[album.id])) {
+          verifyAndApplyImage(album.id, coverCache[album.id], { persistCache: false });
+        }
+      });
+    }
+
+    // =========================================================================
+    // 6. EVENT LISTENERS
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      loadCoverCache();
+
+      const savedTheme = localStorage.getItem('beatles_chrono_theme');
+      if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark');
+      }
+
+      // Check URL parameter ?artist=... on load
+      const params = new URLSearchParams(window.location.search);
+      const initialArtist = params.get('artist');
+
+      if (initialArtist && initialArtist.trim()) {
+        loadArtistDiscography(initialArtist, { updateUrl: false });
+      } else {
+        updateHeaderAndBanner();
+        renderEraPills();
+        render();
+        resolveAllCovers(false);
+        resolveAllNotes();
+      }
+
+      // Artist Search Form
+      document.getElementById('artistSearchForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = document.getElementById('artistInput').value;
+        loadArtistDiscography(val, { updateUrl: true });
+      });
+
+      // Quick Preset Artist Chips
+      document.querySelectorAll('.preset-artist-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const preset = btn.getAttribute('data-preset-artist');
+          loadArtistDiscography(preset, { updateUrl: true });
+        });
+      });
+
+      // Share Link button (uses execCommand fallback for iFrame compatibility)
+      document.getElementById('shareArtistBtn').addEventListener('click', () => {
+        const shareUrl = window.location.href;
+        const tempInput = document.createElement('input');
+        tempInput.value = shareUrl;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempInput);
+
+        const label = document.getElementById('shareBtnLabel');
+        label.textContent = 'Copied!';
+        setTimeout(() => {
+          label.textContent = 'Share Link';
+        }, 2000);
+      });
+
+      const refreshBtn = document.getElementById('refreshCoversBtn');
+      refreshBtn.addEventListener('click', async () => {
+        if (refreshBtn.disabled) return;
+        const original = '🖼️ Refresh Covers';
+        refreshBtn.disabled = true;
+        refreshBtn.classList.add('opacity-60', 'cursor-wait');
+        refreshBtn.textContent = '⏳ Refreshing…';
+        try {
+          const { ok, total } = await resolveAllCovers(true, (done, tot) => {
+            refreshBtn.textContent = `⏳ ${done}/${tot}`;
+          });
+          refreshBtn.textContent = ok === total
+            ? `✅ ${ok}/${total} covers`
+            : `⚠️ ${ok}/${total} found`;
+        } catch (e) {
+          console.error('Refresh covers failed:', e);
+          refreshBtn.textContent = '⚠️ Failed';
+        }
+        setTimeout(() => {
+          refreshBtn.textContent = original;
+          refreshBtn.disabled = false;
+          refreshBtn.classList.remove('opacity-60', 'cursor-wait');
+        }, 2500);
+      });
+
+      // Search input
+      const searchInput = document.getElementById('searchInput');
+      searchInput.addEventListener('input', (e) => {
+        state.search = e.target.value;
+        render();
+      });
+
+      // Clear filters button
+      document.getElementById('clearFiltersBtn').addEventListener('click', () => {
+        state.filter = 'all';
+        state.search = '';
+        searchInput.value = '';
+        const allPill = document.querySelector('.filter-btn[data-filter="all"]');
+        if (allPill) allPill.click();
+        else render();
+      });
+
+      // Print button
+      document.getElementById('printBtn').addEventListener('click', () => {
+        window.print();
+      });
+
+      // Dark / Light theme toggles
+      function toggleTheme() {
+        const isDark = document.documentElement.classList.toggle('dark');
+        localStorage.setItem('beatles_chrono_theme', isDark ? 'dark' : 'light');
+      }
+      document.getElementById('themeToggleDesktop').addEventListener('click', toggleTheme);
+      document.getElementById('themeToggleMobile').addEventListener('click', toggleTheme);
+    });
+  </script>
+</body>
+</html>
